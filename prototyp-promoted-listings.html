@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionHero — Promoted Listings Prototype</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f5f0eb; color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+
+        /* ========== ANNOUNCEMENT BAR ========== */
+        .announcement-bar { background: #2d2d2d; color: #fff; text-align: center; height: 36px; line-height: 36px; }
+        .announcement-bar p { font-size: 11px; font-weight: 500; letter-spacing: 0.5px; }
+
+        /* ========== HEADER ========== */
+        .header { background: #fff; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .header-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; height: 56px; padding: 0 16px; }
+        .logo { font-size: 20px; font-weight: 600; font-style: italic; letter-spacing: -0.5px; color: #2d2d2d; text-decoration: none; margin-right: 32px; }
+        .nav-links { display: flex; gap: 24px; }
+        .nav-link { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: #2d2d2d; text-decoration: none; transition: opacity 0.2s; }
+        .nav-link:hover { opacity: 0.6; }
+        .nav-link.sale { color: #9e4040; }
+        .header-actions { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+        .header-icon { color: #2d2d2d; cursor: pointer; transition: opacity 0.2s; }
+        .header-icon:hover { opacity: 0.6; }
+
+        /* ========== VIEW SWITCHER ========== */
+        .view-switcher { background: #2d2d2d; padding: 0; display: flex; justify-content: center; }
+        .view-tab { padding: 10px 24px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; color: rgba(255,255,255,0.5); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .view-tab:hover { color: rgba(255,255,255,0.8); }
+        .view-tab.active { color: #fff; border-bottom-color: #fff; }
+
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* ========== SEARCH BAR ========== */
+        .search-section { background: #fff; padding: 20px 16px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .search-container { max-width: 560px; margin: 0 auto; }
+        .search-input-wrap { display: flex; align-items: center; border: 1px solid rgba(0,0,0,0.1); border-radius: 0; padding: 0; }
+        .search-input { flex: 1; border: none; padding: 10px 14px; font-size: 14px; font-family: inherit; outline: none; background: transparent; }
+        .search-icon { padding: 10px 14px; color: #2d2d2d; cursor: pointer; }
+        .search-meta { font-size: 12px; color: #8a8278; margin-top: 10px; }
+        .search-filters { display: flex; gap: 8px; margin-top: 12px; }
+        .filter-chip { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; padding: 6px 14px; border: 1px solid rgba(0,0,0,0.12); background: #fff; cursor: pointer; transition: all 0.2s; }
+        .filter-chip:hover { border-color: #2d2d2d; }
+        .filter-chip.active { background: #2d2d2d; color: #fff; border-color: #2d2d2d; }
+
+        /* ========== PRODUCT GRID ========== */
+        .results-container { max-width: 1280px; margin: 0 auto; padding: 24px 16px; }
+        .results-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+        /* ========== PRODUCT CARD ========== */
+        .product-card { cursor: pointer; position: relative; }
+        .product-card:hover .product-img img { transform: scale(1.05); }
+        .product-card:hover .wishlist-btn { opacity: 1; }
+        .product-card:hover .quick-view { opacity: 1; }
+
+        .product-img { width: 100%; aspect-ratio: 1/1; position: relative; overflow: hidden; margin-bottom: 12px; }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+
+        .product-badge { position: absolute; top: 12px; left: 12px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(255,255,255,0.9); padding: 4px 8px; z-index: 10; }
+
+        .promoted-badge { position: absolute; top: 12px; left: 12px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(255,255,255,0.9); padding: 4px 8px; z-index: 10; color: #9e4040; }
+
+        .wishlist-btn { position: absolute; top: 12px; right: 12px; z-index: 10; opacity: 0; transition: opacity 0.2s; background: rgba(255,255,255,0.9); border-radius: 50%; width: 32px; height: 32px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .quick-view { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.9); padding: 8px 16px; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0; transition: opacity 0.2s; cursor: pointer; border: none; z-index: 10; }
+        .quick-view:hover { background: #fff; }
+
+        .product-info { }
+        .product-seller { font-size: 11px; color: #8a8278; margin-bottom: 2px; }
+        .product-seller .pro-badge { font-size: 9px; font-weight: 600; color: #5c6b4f; background: #c5cfbb; padding: 1px 4px; border-radius: 2px; margin-left: 4px; }
+        .product-name { font-size: 14px; font-weight: 500; margin-bottom: 4px; color: #1a1a1a; }
+        .product-color { font-size: 12px; color: #8a8278; margin-bottom: 4px; }
+        .product-price { font-size: 14px; font-weight: 500; }
+
+        /* PROMOTED CARD HIGHLIGHT */
+        .promoted-card .product-img { box-shadow: 0 0 0 1.5px rgba(158,64,64,0.15); }
+
+        /* SECTION LABELS */
+        .section-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: #8a8278; margin-bottom: 16px; }
+        .organic-section { margin-top: 40px; }
+
+        /* ========== SELLER DASHBOARD ========== */
+        .dashboard { max-width: 960px; margin: 0 auto; padding: 32px 16px; }
+        .dash-header { margin-bottom: 28px; }
+        .dash-title { font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 4px; }
+        .dash-subtitle { font-size: 13px; color: #8a8278; }
+
+        /* BUDGET */
+        .budget-section { background: #fff; padding: 20px 24px; margin-bottom: 16px; }
+        .budget-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .budget-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: #8a8278; }
+        .budget-amount { font-size: 13px; color: #8a8278; }
+        .budget-amount strong { color: #1a1a1a; font-size: 16px; font-weight: 600; }
+        .budget-bar-bg { height: 4px; background: #f0ede6; overflow: hidden; }
+        .budget-bar-fill { height: 100%; background: #2d2d2d; transition: width 0.5s; }
+        .budget-meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #8a8278; }
+
+        /* STATS */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .stat-card { background: #fff; padding: 18px 20px; }
+        .stat-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; color: #8a8278; margin-bottom: 8px; }
+        .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+        .stat-value.green { color: #3d5a3d; }
+        .stat-value.dark { color: #2d2d2d; }
+        .stat-change { font-size: 11px; margin-top: 4px; color: #5c6b4f; }
+        .stat-change.neutral { color: #8a8278; }
+
+        .info-tip { display: inline-block; width: 14px; height: 14px; background: #f0ede6; color: #8a8278; border-radius: 50%; font-size: 10px; text-align: center; line-height: 14px; cursor: help; margin-left: 3px; position: relative; }
+        .info-tip:hover::after { content: attr(data-tip); position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); background: #2d2d2d; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 11px; white-space: nowrap; z-index: 10; }
+
+        /* TABLE */
+        .table-section { background: #fff; padding: 20px 24px; margin-bottom: 16px; }
+        .table-title { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; color: #8a8278; margin-bottom: 16px; }
+        .promo-table { width: 100%; border-collapse: collapse; }
+        .promo-table th { text-align: left; font-size: 11px; font-weight: 500; color: #8a8278; text-transform: uppercase; letter-spacing: 0.4px; padding: 8px 12px; border-bottom: 1px solid #f0ede6; }
+        .promo-table td { padding: 14px 12px; border-bottom: 1px solid #f0ede6; font-size: 13px; }
+        .promo-table tr:last-child td { border-bottom: none; }
+        .product-cell { display: flex; align-items: center; gap: 10px; }
+        .product-thumb { width: 36px; height: 36px; flex-shrink: 0; overflow: hidden; }
+        .product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .status-active { color: #3d5a3d; font-weight: 500; font-size: 12px; }
+        .status-paused { color: #c4a060; font-weight: 500; font-size: 12px; }
+        .roas-good { color: #3d5a3d; font-weight: 600; }
+        .roas-ok { color: #c4a060; font-weight: 600; }
+
+        /* CTA */
+        .cta-bar { background: #fff; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .cta-text { font-size: 13px; color: #8a8278; line-height: 1.5; }
+        .cta-text strong { color: #1a1a1a; }
+        .cta-btn { padding: 10px 24px; background: #2d2d2d; color: #fff; border: none; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: background 0.2s; border-radius: 50px; }
+        .cta-btn:hover { background: #1a1a1a; }
+
+        /* ========== FOOTER ========== */
+        .footer { background: #1a1a1a; color: #fff; margin-top: 60px; padding: 48px 16px; }
+        .footer-inner { max-width: 1280px; margin: 0 auto; }
+        .footer-social { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .footer-social-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+        .footer-social-links { display: flex; gap: 20px; }
+        .footer-social-links a { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+        .footer-social-links a:hover { color: #fff; }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; }
+        .footer-col-title { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+        .footer-col a, .footer-col p { font-size: 13px; color: rgba(255,255,255,0.7); text-decoration: none; display: block; margin-bottom: 8px; transition: color 0.2s; }
+        .footer-col a:hover { color: #fff; }
+        .footer-bottom { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .footer-logo { font-size: 18px; font-weight: 600; font-style: italic; letter-spacing: -0.5px; }
+        .footer-copy { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .results-grid { grid-template-columns: repeat(2, 1fr); }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+            .cta-bar { flex-direction: column; gap: 12px; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT BAR -->
+<div class="announcement-bar">
+    <p>Free Shipping on Orders over 299 zl &middot; Easy Returns.</p>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="header-inner">
+        <a class="logo" href="#">FashionHero</a>
+        <div class="nav-links">
+            <a class="nav-link" href="#">MEN</a>
+            <a class="nav-link" href="#">WOMEN</a>
+            <a class="nav-link sale" href="#">SALE</a>
+            <a class="nav-link" href="#">NEW</a>
+        </div>
+        <div class="header-actions">
+            <svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <svg class="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+    </div>
+</header>
+
+<!-- VIEW SWITCHER -->
+<div class="view-switcher">
+    <div class="view-tab active" onclick="switchView('buyer')">Widok kupujacego</div>
+    <div class="view-tab" onclick="switchView('seller')">Panel sellera</div>
+</div>
+
+<!-- ========== BUYER VIEW ========== -->
+<div id="buyer-view" class="view active">
+
+    <div class="search-section">
+        <div class="search-container">
+            <div class="search-input-wrap">
+                <input class="search-input" type="text" value="sneakers" readonly>
+                <div class="search-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+            </div>
+            <div class="search-meta">247 wynikow &middot; Sneakers</div>
+            <div class="search-filters">
+                <button class="filter-chip active">Wszystkie</button>
+                <button class="filter-chip">Rozmiar</button>
+                <button class="filter-chip">Kolor</button>
+                <button class="filter-chip">Cena</button>
+                <button class="filter-chip">Marka</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-container">
+
+        <!-- PROMOTED -->
+        <div class="section-label">Promowane</div>
+        <div class="results-grid">
+
+            <div class="product-card promoted-card">
+                <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #d4a5a533 0%, #d4a5a511 40%, #ece9e2 70%);">
+                    <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-22.jpg&w=828&q=75" alt="Wrap Dress - Navy">
+                    <div class="promoted-badge">PROMOWANE</div>
+                    <button class="wishlist-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button class="quick-view">QUICK VIEW</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-seller">Bella Donna <span class="pro-badge">PRO</span></div>
+                    <div class="product-name">Leather Jacket</div>
+                    <div class="product-color">Black</div>
+                    <div class="product-price">899 zl</div>
+                </div>
+            </div>
+
+            <div class="product-card promoted-card">
+                <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #c0808033 0%, #c0808011 40%, #ece9e2 70%);">
+                    <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-12.jpg&w=828&q=75" alt="Sukienka koktajlowa - Blush Pink">
+                    <div class="promoted-badge">PROMOWANE</div>
+                    <button class="wishlist-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button class="quick-view">QUICK VIEW</button>
+                </div>
+                <div class="product-info">
+                    <div class="product-seller">Marta Handmade</div>
+                    <div class="product-name">Sneakers</div>
+                    <div class="product-color">White</div>
+                    <div class="product-price">459 zl</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ORGANIC -->
+        <div class="organic-section">
+            <div class="section-label">Wszystkie wyniki</div>
+            <div class="results-grid">
+
+                <div class="product-card">
+                    <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #4a556833 0%, #4a556811 40%, #ece9e2 70%);">
+                        <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-12.jpg&w=828&q=75" alt="Cloud Runner - Blush Pink">
+                        <span class="product-badge">BESTSELLER</span>
+                        <button class="wishlist-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button class="quick-view">QUICK VIEW</button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-seller">Bella Donna <span class="pro-badge">PRO</span></div>
+                        <div class="product-name">Cloud Runner</div>
+                        <div class="product-color">Blush Pink</div>
+                        <div class="product-price">479 zl</div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #c4b59a33 0%, #c4b59a11 40%, #ece9e2 70%);">
+                        <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-15.jpg&w=828&q=75" alt="Silk Touch Flat - Champagne">
+                        <span class="product-badge">NEW</span>
+                        <button class="wishlist-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button class="quick-view">QUICK VIEW</button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-seller">Modna Szafa <span class="pro-badge">PRO</span></div>
+                        <div class="product-name">Silk Touch Flat</div>
+                        <div class="product-color">Champagne</div>
+                        <div class="product-price">399 zl</div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #5c6b4f33 0%, #5c6b4f11 40%, #ece9e2 70%);">
+                        <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-17.jpg&w=828&q=75" alt="Silk Cami - Champagne">
+                        <span class="product-badge">NEW</span>
+                        <button class="wishlist-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button class="quick-view">QUICK VIEW</button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-seller">Kasia Creates</div>
+                        <div class="product-name">Silk Cami</div>
+                        <div class="product-color">Champagne</div>
+                        <div class="product-price">299 zl</div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-img" style="background: radial-gradient(ellipse at 50% 60%, #8a7d6b33 0%, #8a7d6b11 40%, #ece9e2 70%);">
+                        <img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-4.jpg&w=828&q=75" alt="Stride Loafer - Espresso">
+                        <span class="product-badge">NEW</span>
+                        <button class="wishlist-btn">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        </button>
+                        <button class="quick-view">QUICK VIEW</button>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-seller">Classic Fit</div>
+                        <div class="product-name">Nike AirMax</div>
+                        <div class="product-color">White/Black</div>
+                        <div class="product-price">549 zl</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========== SELLER DASHBOARD ========== -->
+<div id="seller-view" class="view">
+    <div class="dashboard">
+
+        <div class="dash-header">
+            <div class="dash-title">Promowanie ofert</div>
+            <div class="dash-subtitle">Bella Donna &middot; Pilot Promoted Listings</div>
+        </div>
+
+        <!-- BUDGET -->
+        <div class="budget-section">
+            <div class="budget-header">
+                <div class="budget-label">Budzet kredytowy</div>
+                <div class="budget-amount">Pozostalo: <strong>72 zl</strong> z 200 zl</div>
+            </div>
+            <div class="budget-bar-bg">
+                <div class="budget-bar-fill" style="width: 64%;"></div>
+            </div>
+            <div class="budget-meta">
+                <span>Wydano: 128 zl</span>
+                <span>Szacowany czas do wyczerpania: ~5 dni</span>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Wyswietlenia <span class="info-tip" data-tip="Ile razy Twoje promowane produkty pojawialy sie w wynikach">?</span></div>
+                <div class="stat-value dark">2,847</div>
+                <div class="stat-change">+23% vs. przed promowaniem</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Klikniecia <span class="info-tip" data-tip="Ile razy kupujacy klikneli w Twoj promowany produkt">?</span></div>
+                <div class="stat-value dark">184</div>
+                <div class="stat-change neutral">CTR: 6.5%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sprzedaze z promowania <span class="info-tip" data-tip="Transakcje bezposrednio z klikniec w promowane oferty">?</span></div>
+                <div class="stat-value green">12</div>
+                <div class="stat-change">Konwersja: 6.5%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">ROAS <span class="info-tip" data-tip="Zwrot z inwestycji: przychod ze sprzedazy / wydany budzet">?</span></div>
+                <div class="stat-value green">4.2x</div>
+                <div class="stat-change">Kazda wydana 1 zl generuje 4.20 zl sprzedazy</div>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-section">
+            <div class="table-title">Twoje promowane produkty</div>
+            <table class="promo-table">
+                <thead>
+                    <tr>
+                        <th>Produkt</th>
+                        <th>Status</th>
+                        <th>Klikniecia</th>
+                        <th>Sprzedaze</th>
+                        <th>Wydano</th>
+                        <th>Przychod</th>
+                        <th>ROAS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-thumb"><img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-22.jpg&w=96&q=75" alt="Wrap Dress"></div>
+                                <span>Leather Jacket</span>
+                            </div>
+                        </td>
+                        <td><span class="status-active">Aktywna</span></td>
+                        <td>98</td>
+                        <td>7</td>
+                        <td>68 zl</td>
+                        <td>3,423 zl</td>
+                        <td><span class="roas-good">5.0x</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-thumb"><img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-12.jpg&w=96&q=75" alt="Sukienka koktajlowa"></div>
+                                <span>Sneakers</span>
+                            </div>
+                        </td>
+                        <td><span class="status-active">Aktywna</span></td>
+                        <td>56</td>
+                        <td>4</td>
+                        <td>39 zl</td>
+                        <td>1,116 zl</td>
+                        <td><span class="roas-good">3.5x</span></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-thumb"><img src="https://fashionhero.aiproductheroes.pl/_next/image?url=%2Fimages%2Fproducts%2Fproduct-17.jpg&w=96&q=75" alt="Silk Cami"></div>
+                                <span>Silk Cami</span>
+                            </div>
+                        </td>
+                        <td><span class="status-paused">Wstrzymana</span></td>
+                        <td>30</td>
+                        <td>1</td>
+                        <td>21 zl</td>
+                        <td>89 zl</td>
+                        <td><span class="roas-ok">2.1x</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-bar">
+            <div class="cta-text">
+                <strong>Twoj kredyt konczy sie za ~5 dni.</strong><br>
+                Chcesz kontynuowac promowanie za wlasny budzet? Ustal miesieczny limit.
+            </div>
+            <button class="cta-btn">Ustaw budzet</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-social">
+            <div class="footer-social-label">FOLLOW THE FLOCK</div>
+            <div class="footer-social-links">
+                <a href="#">Instagram</a>
+                <a href="#">TikTok</a>
+                <a href="#">Facebook</a>
+                <a href="#">X/Twitter</a>
+            </div>
+        </div>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-col-title">JOIN THE FLOCK</div>
+                <p style="color: rgba(255,255,255,0.6); margin-bottom: 12px;">Get the latest on new products, exclusive deals, and more.</p>
+                <input type="email" placeholder="Email Address" style="width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.3); padding: 8px 0; color: #fff; font-size: 13px; outline: none; font-family: inherit;">
+                <button style="margin-top: 12px; padding: 8px 20px; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; background: #fff; color: #2d2d2d; border: none; border-radius: 50px; cursor: pointer;">Sign Up</button>
+            </div>
+            <div class="footer-col">
+                <div class="footer-col-title">HELP</div>
+                <a href="#">FAQ/Contact Us</a>
+                <a href="#">Returns/Exchanges</a>
+                <a href="#">Shipping Info</a>
+                <a href="#">Order Status</a>
+            </div>
+            <div class="footer-col">
+                <div class="footer-col-title">SHOP</div>
+                <a href="#">Men's Shoes</a>
+                <a href="#">Women's Shoes</a>
+                <a href="#">New Arrivals</a>
+                <a href="#">Best Sellers</a>
+                <a href="#">Sale</a>
+            </div>
+            <div class="footer-col">
+                <div class="footer-col-title">COMPANY</div>
+                <a href="#">Our Story</a>
+                <a href="#">Our Materials</a>
+                <a href="#">Sustainability</a>
+                <a href="#">Careers</a>
+                <a href="#">Press</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>
+                <span class="footer-logo">FashionHero</span>
+            </div>
+            <span class="footer-copy">&copy; 2026 FashionHero, Inc. All Rights Reserved.</span>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function switchView(view) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+        if (view === 'buyer') {
+            document.getElementById('buyer-view').classList.add('active');
+            document.querySelectorAll('.view-tab')[0].classList.add('active');
+        } else {
+            document.getElementById('seller-view').classList.add('active');
+            document.querySelectorAll('.view-tab')[1].classList.add('active');
+        }
+    }
+</script>
+
+</body>
+</html>
